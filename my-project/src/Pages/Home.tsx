@@ -1,107 +1,105 @@
+import Reveal from "../components/Reveal";
+
 export default function Home() {
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[#aaa] text-black font-sans">
-
-      {/* NAVBAR */}
-      <nav className="relative z-50 flex items-center justify-between px-5 md:px-10 py-4 text-[9px] md:text-[10px] font-semibold uppercase tracking-wide">
-
-        <h1 className="text-sm font-black tracking-tighter">
-          NOBOUND
-        </h1>
-
-        <div className="hidden md:flex items-center gap-8">
-            <a href="#" className="hover:opacity-50">Home</a>
-          <a href="#" className="hover:opacity-50">Shop</a>
-          <a href="#" className="hover:opacity-50">About Us</a>
-          <a href="#" className="hover:opacity-50">Contact</a>
-        </div>
-
-        <div className="flex items-center gap-3 md:gap-6">
-          <a href="#">Search</a>
-          <a href="#" className="hidden sm:block">Wishlist</a>
-          <a href="#" className="hidden sm:block">Account</a>
-          <a href="#">Cart (0)</a>
-        </div>
-      </nav>
-
+    <main className="relative min-h-dvh w-full overflow-hidden bg-[#aaa] font-sans text-black">
       {/* HERO SECTION */}
-      <section className="relative flex min-h-[calc(100vh-55px)] items-center justify-center">
-
+      <section
+        id="home"
+        className="relative flex min-h-dvh items-center justify-center overflow-hidden pt-14 pb-[env(safe-area-inset-bottom)]"
+      >
         {/* BACKGROUND TEXT */}
-        <h1 className="absolute z-10 top-[27%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[17vw]  font-black tracking-[-0.09em] leading-none text-[#555555] uppercase">
-             NOBOUND
-            </h1>   
+        <div className="pointer-events-none absolute left-1/2 top-[22%] z-10 w-full -translate-x-1/2 sm:top-[25%] md:top-[27%]">
+          <Reveal direction="left">
+            <h1 className="whitespace-nowrap text-center text-[17vw] font-black uppercase leading-none tracking-[-0.09em] text-[#555555]">
+              NOBOUND
+            </h1>
+          </Reveal>
+        </div>
 
         {/* MODEL IMAGE */}
-        <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <Reveal direction="up" delay={150} className="flex h-full w-full items-center justify-center">
             <img
-                src="/images/hero-model.png"
-                alt="Fashion Model"
-                className="h-[120%] w-[120%] md:w-[110%] object-contain object-center grayscale contrast-125 mix-blend-multiply"
+              src="/images/hero-model.png"
+              alt="Fashion Model"
+              fetchPriority="high"
+              className="h-[110%] w-[150%] object-contain object-center mix-blend-multiply grayscale contrast-125 sm:h-[115%] sm:w-[130%] md:h-[120%] md:w-[110%]"
             />
-
-            </div>
+          </Reveal>
+        </div>
 
         {/* FOREGROUND TEXT */}
-        <h2 className="absolute z-30 top-[27%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[17vw]  font-black tracking-[-0.09em] leading-none text-white/90 uppercase mix-blend-screen pointer-events-none">
-            BOUN
-           </h2>
+        <div className="pointer-events-none absolute left-1/2 top-[22%] z-30 w-full -translate-x-1/2 sm:top-[25%] md:top-[27%]">
+          <Reveal direction="right" delay={200}>
+            <h2 className="whitespace-nowrap text-center text-[17vw] font-black uppercase leading-none tracking-[-0.09em] text-white/90 mix-blend-screen">
+              BOUN
+            </h2>
+          </Reveal>
+        </div>
 
         {/* CENTER CONTENT */}
-        <div className="absolute z-40 top-[58%] left-1/2 -translate-x-1/2 w-[180px] md:w-[210px] text-center">
+        <div className="absolute left-1/2 top-[54%] z-40 w-[180px] -translate-x-1/2 sm:top-[56%] sm:w-[200px] md:top-[58%] md:w-[210px]">
+          <Reveal direction="up" delay={450}>
+            <div className="text-center">
+              <a
+                href="#product-1"
+                className="inline-block bg-white px-6 py-2 text-[9px] font-bold uppercase tracking-wide transition-all hover:bg-black hover:text-white"
+              >
+                Explore The Shop
+              </a>
 
-          <a
-            href="#shop"
-            className="inline-block bg-white px-6 py-2 text-[9px] font-bold uppercase tracking-wide transition-all hover:bg-black hover:text-white"
-          >
-            Explore The Shop
-          </a>
-
-          <p className="mt-3 text-[8px] leading-relaxed text-white/80 uppercase">
-            Discover a new perspective of fashion.
-            Express your identity through timeless
-            pieces and redefine your own boundaries.
-          </p>
-
+              <p className="mt-3 text-[8px] uppercase leading-relaxed text-white/80">
+                Discover a new perspective of fashion.
+                Express your identity through timeless
+                pieces and redefine your own boundaries.
+              </p>
+            </div>
+          </Reveal>
         </div>
 
         {/* LEFT THUMBNAIL */}
-        <div className="absolute z-40 bottom-8 left-5 md:left-10 w-[75px] md:w-[100px]">
-
+        <Reveal
+          direction="left"
+          delay={500}
+          className="absolute bottom-6 left-4 z-40 w-[64px] sm:bottom-8 sm:left-5 sm:w-[75px] md:left-10 md:w-[100px]"
+        >
           <img
             src="/images/model-left.png"
             alt="Fashion Collection"
-            className="w-full aspect-square object-cover grayscale"
+            loading="lazy"
+            className="aspect-square w-full object-cover grayscale"
           />
-
-        </div>
+        </Reveal>
 
         {/* RIGHT DESCRIPTION */}
-        <div className="absolute z-40 bottom-24 right-5 md:right-12 max-w-[90px] md:max-w-[130px] text-[7px] md:text-[8px] leading-relaxed uppercase">
-
-          <p className="font-bold mb-2">
-            Unrestricted Identity
-          </p>
-
-          <p>
-            Fashion is not about following boundaries.
-            It is about creating your own identity.
-          </p>
-
-        </div>
+        <Reveal
+          direction="right"
+          delay={500}
+          className="absolute bottom-20 right-4 z-40 max-w-[78px] sm:bottom-24 sm:right-5 sm:max-w-[90px] md:right-12 md:max-w-[130px]"
+        >
+          <div className="text-[7px] uppercase leading-relaxed md:text-[8px]">
+            <p className="mb-2 font-bold">Unrestricted Identity</p>
+            <p>
+              Fashion is not about following boundaries.
+              It is about creating your own identity.
+            </p>
+          </div>
+        </Reveal>
 
         {/* RIGHT THUMBNAIL */}
-        <div className="absolute z-40 bottom-8 right-5 md:right-10 w-[75px] md:w-[100px]">
-
+        <Reveal
+          direction="right"
+          delay={600}
+          className="absolute bottom-6 right-4 z-40 w-[64px] sm:bottom-8 sm:right-5 sm:w-[75px] md:right-10 md:w-[100px]"
+        >
           <img
             src="/images/model-right.png"
             alt="Fashion Editorial"
-            className="w-full aspect-square object-cover grayscale"
+            loading="lazy"
+            className="aspect-square w-full object-cover grayscale"
           />
-
-        </div>
-
+        </Reveal>
       </section>
     </main>
   );

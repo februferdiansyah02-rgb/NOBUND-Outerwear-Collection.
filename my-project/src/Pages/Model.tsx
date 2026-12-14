@@ -3,6 +3,7 @@ import type {
     PointerEvent as ReactPointerEvent,
     AnimationEvent as ReactAnimationEvent,
 } from "react";
+import Reveal from "../components/Reveal";
 
 const products = [
     {
@@ -63,6 +64,9 @@ const galleryItems = Array.from({ length: 8 }, (_, index) => ({
 
 const ANGLE_STEP = 360 / galleryItems.length;
 
+type Customer = { name: string; email: string; phone: string; address: string };
+const emptyCustomer: Customer = { name: "", email: "", phone: "", address: "" };
+
 export default function Model() {
     const [rotation, setRotation] = useState(0);
 
@@ -73,6 +77,9 @@ export default function Model() {
     const [quantity, setQuantity] = useState(1);
     const [isClosing, setIsClosing] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
+    const [customer, setCustomer] = useState<Customer>(emptyCustomer);
+    const [orderStatus, setOrderStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+    const [orderError, setOrderError] = useState("");
 
     const dragRef = useRef({
         active: false,
@@ -93,6 +100,9 @@ export default function Model() {
         setSelectedProduct(product);
         setSelectedColor(product.colors[0].name);
         setQuantity(1);
+        setCustomer(emptyCustomer);
+        setOrderStatus("idle");
+        setOrderError("");
     };
 
     // MENUTUP PRODUK DENGAN ANIMASI
@@ -154,93 +164,91 @@ export default function Model() {
         setIsDragging(false);
     };
 
-    // PESAN WHATSAPP
-    const orderProduct = () => {
+    // KIRIM ORDER KE BACKEND (SUPABASE NANTI)
+    const orderProduct = async () => {
         if (!selectedProduct) return;
-
-        const phone = "6281234567890";
-
-        const message = `Halo UNFRAME!
-
-Saya ingin memesan:
-
-Produk: ${selectedProduct.name}
-Warna: ${selectedColor}
-Jumlah: ${quantity}
-Total: ${formatPrice(selectedProduct.price * quantity)}
-
-Mohon informasi ketersediaan produk.`;
-
-        window.open(
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-            "_blank",
-        );
+        if (!customer.name || !customer.phone || !customer.address || !customer.email) {
+            setOrderError("Nama, email, no HP, dan alamat wajib diisi.");
+            return;
+        }
+        setOrderError("");
+        setOrderStatus("submitting");
+        try {
+            const res = await fetch("/api/orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    productId: selectedProduct.id,
+                    productName: selectedProduct.name,
+                    color: selectedColor,
+                    quantity,
+                    total: selectedProduct.price * quantity,
+                    customer,
+                }),
+            });
+            if (!res.ok) throw new Error("Gagal mengirim pesanan");
+            setOrderStatus("success");
+        } catch {
+            setOrderStatus("error");
+            setOrderError("Pesanan gagal dikirim. Coba lagi.");
+        }
     };
 
     return (
         <section
             id="model"
             className="
-                relative min-h-screen
+                relative min-h-dvh
                 overflow-hidden
                 bg-[#080808]
-                px-5 py-10
+                px-4 py-8
+                pb-[calc(2rem+env(safe-area-inset-bottom))]
                 text-white
+                sm:px-5 sm:py-10
                 md:px-12 md:py-12
             "
         >
             {/* HEADER */}
 
             <div className="relative z-10 flex items-start justify-between">
-                <div>
-                    <p className="
-                        mb-3 text-[9px]
-                        tracking-[0.35em]
-                        text-gray-500
-                    ">
-                        UNFRAME® — WINTER COLLECTION
-                    </p>
+                <Reveal direction="left">
+                    <div>
+                        <p className="mb-3 text-[9px] tracking-[0.35em] text-gray-500">
+                            UNFRAME® — WINTER COLLECTION
+                        </p>
 
-                    <h2 className="
-                        text-4xl font-black
-                        uppercase leading-[0.9]
-                        tracking-tighter
-                        md:text-6xl
-                    ">
-                        SHOP THE
+                        <h2 className="text-[clamp(2rem,9vw,3.75rem)] font-black uppercase leading-[0.9] tracking-tighter">
+                            SHOP THE
+                            <br />
+                            ARMOR.
+                        </h2>
+                    </div>
+                </Reveal>
+
+                <Reveal direction="right" delay={150} className="hidden md:block">
+                    <p className="text-right text-[9px] uppercase leading-relaxed tracking-[0.2em] text-gray-500">
+                        Designed for the cold.
                         <br />
-                        ARMOR.
-                    </h2>
-                </div>
-
-                <p className="
-                    hidden text-right
-                    text-[9px] uppercase
-                    leading-relaxed
-                    tracking-[0.2em]
-                    text-gray-500
-                    md:block
-                ">
-                    Designed for the cold.
-                    <br />
-                    Built for every movement.
-                    <br />
-                    Wear your own identity.
-                </p>
+                        Built for every movement.
+                        <br />
+                        Wear your own identity.
+                    </p>
+                </Reveal>
             </div>
 
             {/* CIRCULAR SHOWCASE */}
 
             <div
                 className="
-                    relative mt-10
-                    flex h-[480px]
+                    relative mt-6
+                    flex h-[440px]
                     w-full items-center
                     justify-center
                     overflow-hidden
                     cursor-grab
                     active:cursor-grabbing
                     select-none
+                    sm:mt-8 sm:h-[500px]
                     md:mt-0 md:h-[650px]
                 "
                 style={{
@@ -258,8 +266,12 @@ Mohon informasi ketersediaan produk.`;
                 <div
                     className="
                         relative
-                        h-[360px] w-[260px]
+                        h-[330px] w-[220px]
+                        [--tz:280px]
+                        sm:h-[360px] sm:w-[260px]
+                        sm:[--tz:300px]
                         md:h-[460px] md:w-[320px]
+                        md:[--tz:380px]
                     "
                     style={{
                         transform: `rotateZ(-20deg) rotateY(${rotation}deg)`,
@@ -278,11 +290,13 @@ Mohon informasi ketersediaan produk.`;
                                 onClick={() => focusCard(index)}
                                 className="
                                     absolute left-1/2 top-1/2
-                                    h-[330px] w-[220px]
-                                    -ml-[110px] -mt-[165px]
+                                    h-[290px] w-[190px]
+                                    -ml-[95px] -mt-[145px]
                                     overflow-hidden
                                     rounded-2xl
                                     bg-[#202020]
+                                    sm:h-[330px] sm:w-[220px]
+                                    sm:-ml-[110px] sm:-mt-[165px]
                                     md:h-[400px] md:w-[280px]
                                     md:-ml-[140px] md:-mt-[200px]
                                     cursor-pointer
@@ -290,7 +304,7 @@ Mohon informasi ketersediaan produk.`;
                                 style={{
                                     transform: `
                                         rotateY(${angle}deg)
-                                        translateZ(420px)
+                                        translateZ(var(--tz, 380px))
                                     `,
                                     transformStyle: "preserve-3d",
                                     backfaceVisibility: "hidden",
@@ -385,7 +399,7 @@ Mohon informasi ketersediaan produk.`;
                                             hover:text-white
                                         "
                                     >
-                                        PESAN SEKARANG ↗
+                                        PESAN SEKARANG
                                     </button>
                                 </div>
                             </div>
@@ -453,9 +467,10 @@ Mohon informasi ketersediaan produk.`;
                     <div
                         className={`
                             relative grid
-                            max-h-[90vh]
+                            max-h-[92dvh]
                             w-full max-w-4xl
                             overflow-y-auto
+                            overscroll-contain
                             bg-[#f1f1f1]
                             text-black
                             md:grid-cols-2
@@ -468,10 +483,14 @@ Mohon informasi ketersediaan produk.`;
 
                         <button
                             onClick={closeProduct}
+                            aria-label="Tutup detail produk"
                             className="
-                                absolute right-5 top-3
-                                z-20 text-3xl
-                                font-light
+                                absolute right-3 top-3
+                                z-20 flex h-10 w-10
+                                items-center justify-center
+                                rounded-full bg-white/70
+                                text-3xl font-light
+                                backdrop-blur
                                 transition
                                 hover:rotate-90
                             "
@@ -482,8 +501,9 @@ Mohon informasi ketersediaan produk.`;
                         {/* IMAGE */}
 
                         <div className="
-                            h-[300px]
+                            h-[220px]
                             bg-[#dedede]
+                            sm:h-[280px]
                             md:h-full md:min-h-[550px]
                         ">
                             <img
@@ -501,7 +521,7 @@ Mohon informasi ketersediaan produk.`;
                         <div className="
                             flex flex-col
                             justify-center
-                            p-6 md:p-10
+                            p-5 sm:p-6 md:p-10
                         ">
                             <p className="
                                 mb-3 text-[9px]
@@ -525,7 +545,7 @@ Mohon informasi ketersediaan produk.`;
 
                             {/* COLOR */}
 
-                            <div className="mt-8">
+                            <div className="mt-6 sm:mt-8">
                                 <div className="mb-4 flex justify-between">
                                     <p className="
                                         text-xs font-bold
@@ -573,7 +593,7 @@ Mohon informasi ketersediaan produk.`;
 
                             {/* QUANTITY */}
 
-                            <div className="mt-8">
+                            <div className="mt-6 sm:mt-8">
                                 <p className="
                                     mb-4 text-xs
                                     font-bold uppercase
@@ -629,27 +649,60 @@ Mohon informasi ketersediaan produk.`;
                                 </p>
                             </div>
 
-                            {/* WHATSAPP */}
+                            {/* DATA PEMESAN */}
+                            <div className="mt-6 sm:mt-8 border-t border-gray-300 pt-5">
+                                <p className="mb-4 text-xs font-bold uppercase tracking-wider">
+                                    Data Pemesan
+                                </p>
+                                <div className="space-y-3">
+                                    <input
+                                        type="text"
+                                        placeholder="Nama lengkap"
+                                        value={customer.name}
+                                        onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
+                                        className="w-full border border-gray-300 px-4 py-3 text-xs outline-none transition focus:border-black"
+                                    />
+                                    <input
+                                        type="email"
+                                        placeholder="Email"
+                                        value={customer.email}
+                                        onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
+                                        className="w-full border border-gray-300 px-4 py-3 text-xs outline-none transition focus:border-black"
+                                    />
+                                    <input
+                                        type="tel"
+                                        placeholder="No. HP"
+                                        value={customer.phone}
+                                        onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+                                        className="w-full border border-gray-300 px-4 py-3 text-xs outline-none transition focus:border-black"
+                                    />
+                                    <textarea
+                                        placeholder="Alamat lengkap"
+                                        value={customer.address}
+                                        onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
+                                        rows={3}
+                                        className="w-full resize-none border border-gray-300 px-4 py-3 text-xs outline-none transition focus:border-black"
+                                    />
+                                </div>
+                                {orderError && (
+                                    <p className="mt-3 text-[10px] text-red-600">{orderError}</p>
+                                )}
+                                {orderStatus === "success" && (
+                                    <p className="mt-3 text-[10px] font-semibold text-green-700">
+                                        Pesanan berhasil dikirim. Kami akan menghubungi kamu.
+                                    </p>
+                                )}
+                            </div>
 
                             <button
                                 onClick={orderProduct}
-                                className="
-                                    mt-8 w-full
-                                    bg-black py-4
-                                    text-xs font-bold
-                                    uppercase tracking-[0.2em]
-                                    text-white
-                                    transition hover:bg-[#ff4b18]
-                                "
+                                disabled={orderStatus === "submitting" || orderStatus === "success"}
+                                className="mt-6 w-full bg-black py-4 text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-[#ff4b18] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                ORDER NOW ↗
+                                {orderStatus === "submitting" ? "MENGIRIM..." : orderStatus === "success" ? "PESANAN TERKIRIM" : "ORDER NOW"}
                             </button>
 
-                            <p className="
-                                mt-4 text-center
-                                text-[9px] tracking-wider
-                                text-gray-500
-                            ">
+                            <p className="mt-4 text-center text-[9px] tracking-wider text-gray-500">
                                 SELECT YOUR STYLE. WEAR YOUR IDENTITY.
                             </p>
                         </div>
