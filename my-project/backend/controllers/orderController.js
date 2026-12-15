@@ -6,6 +6,13 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabase =
   supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
+const supabaseConfigError = () => {
+  if (!supabaseUrl && !supabaseKey) return "SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY belum diset di environment.";
+  if (!supabaseUrl) return "SUPABASE_URL belum diset di environment.";
+  if (!supabaseKey) return "SUPABASE_SERVICE_ROLE_KEY belum diset di environment.";
+  return null;
+};
+
 // POST /api/orders
 // body: { productId, productName, color, quantity, total, customer: { name, email, phone, address } }
 exports.createOrder = async (req, res) => {
@@ -16,6 +23,11 @@ exports.createOrder = async (req, res) => {
     return res.status(400).json({
       message: "productId, quantity, name, email, phone, dan address wajib diisi",
     });
+  }
+
+  const configError = supabaseConfigError();
+  if (configError) {
+    return res.status(500).json({ message: configError });
   }
 
   const payload = {
@@ -31,25 +43,22 @@ exports.createOrder = async (req, res) => {
     status: "pending",
   };
 
-  if (!supabase) {
-    // fallback sementara kalau env Supabase belum diisi
-    return res.status(201).json({ data: { id: Date.now(), ...payload }, note: "Supabase belum dikonfigurasi" });
-  }
-
   const { data, error } = await supabase.from("orders").insert(payload).select().single();
   if (error) return res.status(500).json({ message: error.message });
   res.status(201).json({ data });
 };
 
 exports.listOrders = async (req, res) => {
-  if (!supabase) return res.json({ data: [] });
+  const configError = supabaseConfigError();
+  if (configError) return res.status(500).json({ message: configError });
   const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
   if (error) return res.status(500).json({ message: error.message });
   res.json({ data });
 };
 
 exports.getOrder = async (req, res) => {
-  if (!supabase) return res.status(404).json({ message: "Supabase belum dikonfigurasi" });
+  const configError = supabaseConfigError();
+  if (configError) return res.status(500).json({ message: configError });
   const { data, error } = await supabase.from("orders").select("*").eq("id", req.params.id).single();
   if (error) return res.status(404).json({ message: error.message });
   res.json({ data });
