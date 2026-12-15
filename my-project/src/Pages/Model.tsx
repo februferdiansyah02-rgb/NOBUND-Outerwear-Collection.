@@ -164,7 +164,7 @@ export default function Model() {
         setIsDragging(false);
     };
 
-    // KIRIM ORDER KE BACKEND (SUPABASE NANTI)
+    // KIRIM ORDER KE BACKEND (SUPABASE)
     const orderProduct = async () => {
         if (!selectedProduct) return;
         if (!customer.name || !customer.phone || !customer.address || !customer.email) {
@@ -186,11 +186,14 @@ export default function Model() {
                     customer,
                 }),
             });
-            if (!res.ok) throw new Error("Gagal mengirim pesanan");
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                throw new Error(data?.message || `Gagal mengirim pesanan (${res.status})`);
+            }
             setOrderStatus("success");
-        } catch {
+        } catch (err) {
             setOrderStatus("error");
-            setOrderError("Pesanan gagal dikirim. Coba lagi.");
+            setOrderError(err instanceof Error ? err.message : "Pesanan gagal dikirim. Coba lagi.");
         }
     };
 
